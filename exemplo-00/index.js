@@ -60,24 +60,22 @@ async function trainModel(inputsXs, outputsYs) {
     return model
 }
 
-async function predict(model, pessoaTensorNormalizado) {
+async function predict(model, pessoa) {
     // transformar o array js para o tensor (tfjs)
+    const tfInputs = tf.tensor2d(pessoa)
 
-    const tfInputs = tf.tensor2d(pessoaTensorNormalizado)
-
-    //Faz a predicao (output sera um vetor de 3 probabilidades)
+    // Faz a predicao (output sera um vetor de 3 probabilidades)
     const pred = model.predict(tfInputs)
     const predArray = await pred.array()
 
-    return predArray[0].map((prob, index) => ({ prob, index }))
-
+    return predArray[0].map((prob, index) => ({ prob, index }))    // retorna um array com as probabilidades e o indice da categoria
 }
 
 // Exemplo de pessoas para treino (cada pessoa com idade, cor e
 // const pessoas = [
-// { nome: "Erick", idade: 30, cor: "azul", localizacao: nome: "Ana", idade: 25, cor: "vermelho", localizacao:
-// { nome: "Ana", idade: 25, cor: "azul", localizacao: nome: "Ana", idade: 25, cor: "vermelho", localizacao:
-// { nome: "Erick", idade: 30, cor: "azul", localizacao: nome: "Ana", idade: 25, cor: "vermelho", localizacao:
+// { nome: "Erick", idade: 30, cor: "azul", localizacao: "São Paulo"
+// { nome: "Ana", idade: 25, cor: "azul", localizacao: "Rio de Janeiro"
+// { nome: "Carlos", idade: 40, cor: "verde", localizacao: "Curitiba"
 
 // Usamos apenas os dados numéricos, como a rede neural só enter
 // tensorPessoasNormalizado corresponde ao dataset de
@@ -107,26 +105,25 @@ outputsYs.print()
 const model = await trainModel(inputsXs, outputsYs)
 
 const pessoa = {
-    nome: "Murilo",
+    nome: "Zé",
     idade: 28,
     cor: "verde",
     localizacao: "Curitiba",
 }
-// Normalizando a idade da nova pessoa usando o mesmo padrao o treino
-// Exemplo: idade_min = 25, idade_max = 40 entao (28 - 25) / (40 - 25) = 0.2
+// Normalizando a idade da nova pessoa usando o mesmo padrao do trieno
+// Exemplo: idade_min = 25, idade_max = 40, entao (28 - 25 ) / (40 - 25) = 0.2
 
 const pessoaTensorNormalizado = [
     [
-        0.2, // idade normalizada
-        0, // cor azul
-        0, // cor vermelho
-        1, // cor verde
-        0, // localização São Paulo
-        0, // localização Rio
-        1, // Localização Curitiba
-    ],
+        0.2,    // idade normalizada
+        1,      // cor azul
+        0,      // cor vermelho
+        0,      // cor verde
+        0,      // localizacao Sao Paulo
+        1,      // localizacao Rio de Janeiro
+        0,      // localizacao Curitiba
+    ]
 ]
-
 
 const predictions = await predict(model, pessoaTensorNormalizado)
 const results = predictions
